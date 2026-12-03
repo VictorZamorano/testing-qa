@@ -17,11 +17,11 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .models import Tarea
 from .permissions import EsAdministrador
 from .serializers import (
+    AdminUsuarioListSerializer,
     AdminUsuarioUpdateSerializer,
     RegistroSerializer,
     TareaSerializer,
     UsuarioPerfilSerializer,
-    AdminUsuarioListSerializer,
 )
 
 User = get_user_model()

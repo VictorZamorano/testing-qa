@@ -2,6 +2,7 @@
 
 import os
 import re
+import time
 
 from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
@@ -51,11 +52,12 @@ def completar_formulario(navegador, nombre, correo, contrasena):
 
 
 def enviar_formulario(navegador):
-    """Pulsa el botón de envío del formulario."""
+    """Pulsa el botón de envío y devuelve el instante del clic (perf_counter)."""
     boton = WebDriverWait(navegador, TIEMPO_ESPERA).until(
         EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))
     )
     boton.click()
+    return time.perf_counter()
 
 
 def _leer_mensaje_visible(navegador):
@@ -90,3 +92,15 @@ def obtener_usuario(correo):
     from django.contrib.auth import get_user_model
 
     return get_user_model().objects.filter(email__iexact=correo).first()
+
+
+def conteo_usuarios():
+    """Cuenta usuarios totales y por rol; sólo lectura, no modifica la BD."""
+    from django.contrib.auth import get_user_model
+
+    usuarios = get_user_model().objects
+    return {
+        "total": usuarios.count(),
+        "administrador": usuarios.filter(rol="administrador").count(),
+        "usuario": usuarios.filter(rol="usuario").count(),
+    }

@@ -6,6 +6,7 @@ Varios casos:         python -m selenium_tests.test_selenium CP-12 CP-24
 """
 
 import sys
+import time
 
 from selenium_tests import casos_prueba, configuracion, datos_prueba, funciones
 
@@ -54,6 +55,8 @@ def main(argv=None):
     print(f"Formulario: {configuracion.URL_REGISTRO}")
     print(f"Casos seleccionados: {len(seleccionados)}")
 
+    conteo_antes = funciones.conteo_usuarios()
+    inicio_bateria = time.perf_counter()
     try:
         navegador = configuracion.crear_navegador()
     except Exception as error:
@@ -63,17 +66,29 @@ def main(argv=None):
     resultados = []
     try:
         for caso in seleccionados:
+            inicio_caso = time.perf_counter()
             try:
                 resultado = casos_prueba.ejecutar_caso(navegador, caso, sufijo)
             except Exception as error:
                 resultado = casos_prueba.resultado_error(caso, error, sufijo)
+            resultado["duracion_s"] = round(
+                time.perf_counter() - inicio_caso, 3
+            )
             casos_prueba.mostrar_resultado(resultado)
             resultados.append(resultado)
     finally:
         navegador.quit()
 
-    casos_prueba.mostrar_resumen(resultados)
-    ruta = casos_prueba.guardar_informe(resultados, sufijo)
+    duracion_total_s = round(time.perf_counter() - inicio_bateria, 3)
+    conteo_despues = funciones.conteo_usuarios()
+    datos_ejecucion = {
+        "duracion_total_s": duracion_total_s,
+        "conteo_antes": conteo_antes,
+        "conteo_despues": conteo_despues,
+    }
+
+    casos_prueba.mostrar_resumen(resultados, **datos_ejecucion)
+    ruta = casos_prueba.guardar_informe(resultados, sufijo, **datos_ejecucion)
     print(f"Informe guardado en: {ruta}")
 
     if any(r["estado"] != "APROBADO" for r in resultados):
